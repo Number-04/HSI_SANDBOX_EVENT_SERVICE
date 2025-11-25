@@ -5,6 +5,7 @@ import (
 	"event_service/api/adapter"
 	"event_service/pkg/entities"
 	"event_service/pkg/event"
+	helpers "event_service/pkg/utils/helper"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
@@ -55,7 +56,7 @@ func CreateEvent(s *event.EventService) fiber.Handler {
 			})
 		}
 
-		startDate, err := time.Parse("2006-01-02", req.StartDate)
+		startDate, err := helpers.ParseDateAutoRegion(req.StartDate)
 		if err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 				"type":    "error",
@@ -64,7 +65,7 @@ func CreateEvent(s *event.EventService) fiber.Handler {
 			})
 		}
 
-		endDate, err := time.Parse("2006-01-02", req.EndDate)
+		endDate, err := helpers.ParseDateAutoRegion(req.EndDate)
 		if err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 				"type":    "error",
@@ -73,7 +74,7 @@ func CreateEvent(s *event.EventService) fiber.Handler {
 			})
 		}
 
-		registrationStart, err := time.Parse("2006-01-02", req.RegistrationStart)
+		registrationStart, err := helpers.ParseDateAutoRegion(req.RegistrationStart)
 		if err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 				"type":    "error",
@@ -82,7 +83,7 @@ func CreateEvent(s *event.EventService) fiber.Handler {
 			})
 		}
 
-		registrationEnd, err := time.Parse("2006-01-02", req.RegistrationEnd)
+		registrationEnd, err := helpers.ParseDateAutoRegion(req.RegistrationEnd)
 		if err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 				"type":    "error",
@@ -323,7 +324,7 @@ func UpdateEvent(s *event.EventService) fiber.Handler {
 			})
 		}
 
-		startDate, err := time.Parse("2006-01-02", req.StartDate)
+		startDate, err := helpers.ParseDateAutoRegion(req.StartDate)
 		if err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 				"type":    "error",
@@ -332,7 +333,7 @@ func UpdateEvent(s *event.EventService) fiber.Handler {
 			})
 		}
 
-		endDate, err := time.Parse("2006-01-02", req.EndDate)
+		endDate, err := helpers.ParseDateAutoRegion(req.EndDate)
 		if err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 				"type":    "error",
@@ -341,7 +342,7 @@ func UpdateEvent(s *event.EventService) fiber.Handler {
 			})
 		}
 
-		registrationStart, err := time.Parse("2006-01-02", req.RegistrationStart)
+		registrationStart, err := helpers.ParseDateAutoRegion(req.RegistrationStart)
 		if err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 				"type":    "error",
@@ -350,7 +351,7 @@ func UpdateEvent(s *event.EventService) fiber.Handler {
 			})
 		}
 
-		registrationEnd, err := time.Parse("2006-01-02", req.RegistrationEnd)
+		registrationEnd, err := helpers.ParseDateAutoRegion(req.RegistrationEnd)
 		if err != nil {
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 				"type":    "error",
@@ -610,14 +611,15 @@ func GetEventQouta(s *event.EventService) fiber.Handler {
 
 		var res ResEventQuota
 
-		if gender == "male" {
+		switch gender {
+		case "male":
 			res = ResEventQuota{
 				EventID:    eventID,
 				Gender:     gender,
 				Qouta:      event.QuotaMale,
 				Registered: event.RegisteredMale,
 			}
-		} else if gender == "female" {
+		case "female":
 			res = ResEventQuota{
 				EventID:    eventID,
 				Gender:     gender,
@@ -662,7 +664,8 @@ func UpdateEventQouta(s *event.EventService) fiber.Handler {
 
 		var res ResEventQuota
 
-		if req.Gender == "male" {
+		switch req.Gender {
+		case "male":
 			event, err := s.UpdateQuotaEventMale(eventID, req.Quota)
 			if err != nil {
 				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
@@ -677,7 +680,7 @@ func UpdateEventQouta(s *event.EventService) fiber.Handler {
 				Qouta:   event.QuotaMale,
 			}
 
-		} else if req.Gender == "female" {
+		case "female":
 			event, err := s.UpdateQuotaEventFemale(eventID, req.Quota)
 			if err != nil {
 				return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
@@ -692,7 +695,7 @@ func UpdateEventQouta(s *event.EventService) fiber.Handler {
 				Qouta:   event.QuotaFemale,
 			}
 
-		} else {
+		default:
 			return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 				"type":    "error",
 				"message": "Gender must be male or female",
